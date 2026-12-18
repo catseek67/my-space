@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>我们的小窝</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.svg">
+<meta name="theme-color" content="#ff8fb3">
+<style>
+:root{
+  --pink:#ff8fb3;--pink-soft:#ffe8f0;--cream:#fffaf7;--ink:#3d3440;
+  --muted:#9b8f9e;--card:#fff;--line:#f3dfe7;--radius:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--cream);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{border:0;cursor:pointer}
+.hide{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(255,143,179,.08)}
+.title{font-size:20px;font-weight:800;margin:0 0 10px}
+.sub{color:var(--muted);font-size:13px}
+.btn{background:var(--pink);color:#fff;border-radius:999px;padding:10px 16px;font-weight:700}
+.btn.ghost{background:var(--pink-soft);color:#c94f7c}
+.btn.small{padding:7px 12px;font-size:14px}
+.btn.red{background:#ffe1e1;color:#d04b4b}
+.input{width:100%;padding:12px;border:1px solid var(--line);border-radius:14px;
+  background:#fff;margin:6px 0;outline:none}
+.row{display:flex;gap:8px;align-items:center}
+.row > *{flex:1}
+.list-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.list-item:last-child{border-bottom:0}
+.emoji{font-size:28px;line-height:1}
+.grow{flex:1;min-width:0}
+.name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:12px;color:var(--muted);margin-top:2px}
+.avatar-btn{background:var(--pink-soft);border-radius:50%;width:44px;height:44px;
+  display:grid;place-items:center;font-size:24px}
+header.app-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.invite{font-size:12px;color:var(--muted);background:#fff;border:1px dashed var(--pink);
+  padding:6px 10px;border-radius:999px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);
+  backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;z-index:10}
+nav button{flex:1;background:transparent;color:var(--muted);border-radius:16px;
+  padding:8px 4px;font-size:12px;font-weight:700}
+nav button.on{background:var(--pink-soft);color:#c94f7c}
+nav .nav-emoji{display:block;font-size:20px;margin-bottom:2px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--pink-soft);border-radius:18px;padding:12px;text-align:center}
+.stat b{display:block;font-size:20px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}
+.section-title h2{font-size:16px;margin:0}
+.auth-box{max-width:420px;margin:10vh auto}
+.tag{display:inline-block;background:var(--pink-soft);color:#c94f7c;border-radius:999px;
+  padding:3px 9px;font-size:12px;margin-right:4px}
+.low{color:#d04b4b;font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="auth" class="wrap auth-box">
+  <div class="card">
+    <h1 class="title">🐰 我们的小窝</h1>
+    <p class="sub">两个人一起记生活、钱、宠物和想做的事</p>
+    <input id="email" class="input" type="email" placeholder="邮箱">
+    <input id="password" class="input" type="password" placeholder="密码（至少 6 位）">
+    <div class="row">
+      <button class="btn" onclick="login()">登录</button>
+      <button class="btn ghost" onclick="signup()">注册</button>
+    </div>
+    <p class="sub" style="margin-top:10px">若 Supabase 开启了邮箱确认，注册后需先去邮箱点确认。</p>
+  </div>
+</div>
+
+<div id="spaceGate" class="wrap auth-box hide">
+  <div class="card">
+    <h1 class="title">创建或加入空间</h1>
+    <input id="spaceName" class="input" placeholder="空间名，比如：我们的小窝">
+    <input id="myName" class="input" placeholder="你的昵称">
+    <button class="btn" style="width:100%" onclick="createSpace()">创建空间</button>
+    <hr style="border:0;border-top:1px dashed var(--line);margin:18px 0">
+    <input id="inviteCode" class="input" placeholder="对方的邀请码">
+    <button class="btn ghost" style="width:100%" onclick="joinSpace()">加入空间</button>
+  </div>
+</div>
+
+<div id="app" class="wrap hide">
+  <header class="app-head">
+    <div>
+      <div class="title" id="spaceTitle">我们的小窝</div>
+      <div class="sub" id="spaceSub"></div>
+    </div>
+    <div class="invite" id="inviteBox" onclick="copyInvite()"></div>
+  </header>
+  <main id="content"></main>
+</div>
+
+<nav id="nav" class="hide">
+  <button data-tab="home" onclick="switchTab('home')"><span class="nav-emoji">🏠</span>首页</button>
+  <button data-tab="list" onclick="switchTab('list')"><span class="nav-emoji">📝</span>清单</button>
+  <button data-tab="money" onclick="switchTab('money')"><span class="nav-emoji">💰</span>花销</button>
+  <button data-tab="us" onclick="switchTab('us')"><span class="nav-emoji">🐾</span>我们</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://fjaysixkwuzhjxgiomwu.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_GVBO5f92trrvndvtpGdbVA_FROlBHai';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const state = {
+  user:null, space:null, members:[], pets:[], todos:[], shopping:[],
+  expenses:[], splits:[], settlements:[], wishlist:[], weights:[],
+  inventory:[], priceHistory:[], bills:[], budgets:[], contacts:[],
+  careEvents:[], careLogs:[], trips:[], tripItems:[],
+  tab:'home', petDetail:null, tripDetail:null
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[m]));
+const money = n => n == null ? '-' : '¥' + Number(n).toFixed(2);
+const today = () => new Date().toISOString().slice(0,10);
+const monthStr = () => new Date().toISOString().slice(0,7);
+const addDays = (d, n) => {
+  const dt = new Date(d + 'T00:00:00');
+  dt.setDate(dt.getDate() + Number(n||0));
+  return dt.toISOString().slice(0,10);
+};
+const daysUntil = d => Math.ceil((new Date(d+'T00:00:00') - new Date(today()+'T00:00:00'))/86400000);
+
+function show(id){
+  ['auth','spaceGate','app'].forEach(x => $('#'+x).classList.toggle('hide', x !== id));
+  $('#nav').classList.toggle('hide', id !== 'app');
+}
+function toast(msg){ alert(msg); }
+
+function memberByUser(uid){ return state.members.find(m => m.user_id === uid); }
+function memberName(uid){ const m = memberByUser(uid); return m ? `${m.avatar_emoji} ${m.display_name}` : '未知'; }
+function petName(id){ const p = state.pets.find(x => x.id === id); return p ? p.name : ''; }
+
+async function boot(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if (session) { state.user = session.user; await enter(); }
+  else show('auth');
+  sb.auth.onAuthStateChange(async (_e, s) => {
+    state.user = s?.user || null;
+    if (state.user) await enter(); else show('auth');
+  });
+}
+
+async function login(){
+  const { error } = await sb.auth.signInWithPassword({
+    email: $('#email').value.trim(), password: $('#password').value
+  });
+  if (error) toast(error.message);
+}
+async function signup(){
+  const { error } = await sb.auth.signUp({
+    email: $('#email').value.trim(), password: $('#password').value
+  });
+  if (error) toast(error.message);
+  else toast('注册成功，若开了邮箱确认请先确认邮箱');
+}
+
+async function enter(){
+  const { data, error } = await sb.from('members')
+    .select('space_id, display_name, avatar_emoji, spaces(id,name,invite_code)')
+    .eq('user_id', state.user.id).limit(1).maybeSingle();
+  if (error) { toast(error.message); return; }
+  if (!data) { show('spaceGate'); return; }
+  const sp = Array.isArray(data.spaces) ? data.spaces[0] : data.spaces;
+  state.space = sp;
+  await loadData();
+  show('app');
+  switchTab('home');
+}
+
+async function createSpace(){
+  const name = $('#spaceName').value.trim() || '我们的小窝';
+  const myName = $('#myName').value.trim() || '我';
+  const { error } = await sb.rpc('create_space', { p_name:name, p_display_name:myName });
+  if (error) return toast(error.message);
+  await enter();
+}
+async function joinSpace(){
+  const code = $('#inviteCode').value.trim();
+  const myName = $('#myName').value.trim() || '我';
+  if (!code) return toast('请输入邀请码');
+  const { error } = await sb.rpc('join_space', { p_code:code, p_display_name:myName });
+  if (error) return toast(error.message);
+  await enter();
+}
+
+async function loadData(){
+  const sid = state.space.id;
+  const tables = [
+    'pets','todos','shopping_items','expenses','expense_splits','settlements',
+    'wishlist_items','weight_logs','inventory_items','inventory_price_history',
+    'bills','budgets','contacts','pet_care_events','pet_care_logs','trips','trip_items'
+  ];
+  const [m, ...rest] = await Promise.all([
+    sb.from('members').select('*').eq('space_id', sid),
+    ...tables.map(t => sb.from(t).select('*').eq('space_id', sid).order('created_at', { ascending:false }))
+  ]);
+  state.members = m.data || [];
+  const data = rest.map(r => r.data || []);
+  const map = {};
+  tables.forEach((t,i) => map[t] = data[i]);
+  state.pets = map.pets;
+  state.todos = map.todos;
+  state.shopping = map.shopping_items;
+  state.expenses = map.expenses;
+  state.splits = map.expense_splits;
+  state.settlements = map.settlements;
+  state.wishlist = map.wishlist_items;
+  state.weights = map.weight_logs;
+  state.inventory = map.inventory_items;
+  state.priceHistory = map.inventory_price_history;
+  state.bills = map.bills;
+  state.budgets = map.budgets;
+  state.contacts = map.contacts;
+  state.careEvents = map.pet_care_events;
+  state.careLogs = map.pet_care_logs;
+  state.trips = map.trips;
+  state.tripItems = map.trip_items;
+  renderHeader();
+}
+
+function renderHeader(){
+  $('#spaceTitle').textContent = state.space.name;
+  $('#spaceSub').textContent = state.members.map(m => `${m.avatar_emoji} ${m.display_name}`).join(' · ');
+  $('#inviteBox').textContent = '邀请码 ' + state.space.invite_code;
+}
+function copyInvite(){
+  navigator.clipboard?.writeText(state.space.invite_code);
+  toast('邀请码已复制');
+}
+
+function switchTab(tab){
+  state.tab = tab;
+  if (tab !== 'us') state.petDetail = null;
+  if (tab !== 'us') state.tripDetail = null;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  render();
+}
+
+function render(){
+  if (state.tab === 'home') return renderHome();
+  if (state.tab === 'list') return renderList();
+  if (state.tab === 'money') return renderMoney();
+  renderUs();
+}
+
+function renderHome(){
+  const openTodo = state.todos.filter(x => !x.done).length;
+  const openShop = state.shopping.filter(x => !x.done).length;
+  const unpaid = state.bills.filter(x => !x.paid).length;
+  const month = monthStr();
+  const monthExp = state.expenses.filter(e => (e.date||'').slice(0,7) === month);
+  const monthTotal = monthExp.reduce((a,b)=>a+Number(b.amount||0),0);
+  const budget = state.budgets.find(b => b.month === month);
+  const remain = budget?.total ? Number(budget.total) - monthTotal : null;
+
+  const petHtml = state.pets.length ? state.pets.map(p => {
+    const ev = state.careEvents.filter(e => e.pet_id === p.id).sort((a,b)=>(a.next_due||'').localeCompare(b.next_due||''))[0];
+    let care = '';
+    if (ev) {
+      const d = daysUntil(ev.next_due);
+      care = d < 0 ? `${ev.care_type} 已到期` : `${ev.care_type} 还有 ${d} 天`;
+    }
+    return `<div class="list-item" onclick="openPet('${p.id}')">
+      <div class="avatar-btn">${esc(p.avatar_emoji)}</div>
+      <div class="grow"><div class="name">${esc(p.name)}</div>
+      <div class="meta">${esc(p.species||'宠物')}${care?' · '+care:''}</div></div>
+    </div>`;
+  }).join('') : '<p class="sub">还没有宠物，去「我们」里添加 🐾</p>';
+
+  const lowInv = state.inventory.filter(i => Number(i.qty||0) <= Number(i.low_threshold||0));
+  const lowHtml = lowInv.length ? lowInv.map(i => `<span class="tag">${esc(i.name)} 快没了</span>`).join('') : '<span class="sub">库存充足</span>';
+
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="section-title"><h2>今天的小窝</h2></div>
+      <div class="stat-grid">
+        <div class="stat"><b>${openTodo}</b><span class="sub">待办/家务</span></div>
+        <div class="stat"><b>${openShop}</b><span class="sub">待买</span></div>
+        <div class="stat"><b>${unpaid}</b><span class="sub">未付账单</span></div>
+      </div>
+      <div class="stat-grid" style="margin-top:8px">
+        <div class="stat"><b>${money(monthTotal)}</b><span class="sub">本月花销</span></div>
+        <div class="stat"><b>${remain==null?'-':money(remain)}</b><span class="sub">预算剩余</span></div>
+        <div class="stat"><b>${state.wishlist.filter(w=>w.status==='done').length}/${state.wishlist.length}</b><span class="sub">一起做的事</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>宠物</h2><button class="btn small ghost" onclick="addPet()">+ 宠物</button></div>
+      ${petHtml}
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>低库存提醒</h2></div>
+      ${lowHtml}
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>成员</h2></div>
+      ${state.members.map(m => `
+        <div class="list-item">
+          <button class="avatar-btn" onclick="changeMemberAvatar('${m.id}')">${esc(m.avatar_emoji)}</button>
+          <div class="grow"><div class="name">${esc(m.display_name)}</div>
+          <div class="meta">点左边换头像</div></div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderList(){
+  const todos = [...state.todos].sort((a,b)=> Number(a.done)-Number(b.done));
+  const shops = [...state.shopping].sort((a,b)=> Number(a.done)-Number(b.done));
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="section-title"><h2>待办 / 家务</h2>
+        <div class="row" style="flex:0 0 auto">
+          <button class="btn small ghost" onclick="addTodo('todo')">+ 待办</button>
+          <button class="btn small" onclick="addTodo('chore')">+ 家务</button>
+        </div>
+      </div>
+      ${todos.length ? todos.map(x => `
+        <div class="list-item">
+          <button class="btn small ${x.done?'ghost':''}" onclick="toggleTodo('${x.id}',${x.done})">${x.done?'✓':'○'}</button>
+          <div class="grow"><div class="name" style="${x.done?'text-decoration:line-through;color:#aaa':''}">${esc(x.title)}</div>
+          <div class="meta">${x.type==='chore'?'家务':'待办'}${x.due_date?' · '+x.due_date:''}${x.done_by?' · 由 '+esc(memberName(x.done_by))+' 完成':''}</div></div>
+        </div>`).join('') : '<p class="sub">还没有待办，先加一件吧</p>'}
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>购物清单</h2><button class="btn small" onclick="addShopping()">+ 添加</button></div>
+      ${shops.length ? shops.map(x => `
+        <div class="list-item">
+          <button class="btn small ${x.done?'ghost':''}" onclick="toggleShopping('${x.id}')">${x.done?'✓':'○'}</button>
+          <div class="grow"><div class="name" style="${x.done?'text-decoration:line-through;color:#aaa':''}">${esc(x.name)}</div>
+          <div class="meta">${x.qty||1}${esc(x.unit||'个')} · ${esc(x.category||'日用')}${x.act_price?' · 实付 '+money(x.act_price):''}</div></div>
+        </div>`).join('') : '<p class="sub">购物清单是空的</p>'}
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>物品库存</h2><button class="btn small" onclick="addInventory()">+ 添加</button></div>
+      ${state.inventory.length ? state.inventory.map(x => {
+        const low = Number(x.qty||0) <= Number(x.low_threshold||0);
+        return `<div class="list-item">
+          <div class="emoji">📦</div>
+          <div class="grow"><div class="name ${low?'low':''}">${esc(x.name)} ${low?'· 低库存':''}</div>
+          <div class="meta">${x.qty||0}${esc(x.unit||'个')} · 上次 ${x.last_price?money(x.last_price):'未记'}${x.last_unit_price?' / 单价 '+money(x.last_unit_price):''}</div></div>
+          <button class="btn small ghost" onclick="purchaseInventory('${x.id}')">购买</button>
+          <button class="btn small ghost" onclick="showPriceHistory('${x.id}')">历史</button>
+        </div>`;
+      }).join('') : '<p class="sub">库存是空的</p>'}
+    </div>`;
+}
+
+function computeBalances(){
+  const bal = {};
+  state.members.forEach(m => bal[m.user_id] = 0);
+  state.expenses.forEach(e => {
+    const payer = e.payer_id;
+    const amount = Number(e.amount||0);
+    if (payer in bal) bal[payer] += amount;
+    const splits = state.splits.filter(s => s.expense_id === e.id);
+    if (splits.length) {
+      splits.forEach(s => { if (s.user_id in bal) bal[s.user_id] -= Number(s.amount||0); });
+    } else {
+      const share = amount / Math.max(state.members.length,1);
+      state.members.forEach(m => { if (m.user_id in bal) bal[m.user_id] -= share; });
+    }
+  });
+  state.settlements.forEach(s => {
+    const amount = Number(s.amount||0);
+    if (s.from_user in bal) bal[s.from_user] += amount;
+    if (s.to_user in bal) bal[s.to_user] -= amount;
+  });
+  return bal;
+}
+
+function renderMoney(){
+  const month = monthStr();
+  const monthExp = state.expenses.filter(e => (e.date||'').slice(0,7) === month);
+  const total = monthExp.reduce((a,b)=>a+Number(b.amount||0),0);
+  const petTotal = monthExp.filter(e => e.category === '宠物').reduce((a,b)=>a+Number(b.amount||0),0);
+  const budget = state.budgets.find(b => b.month === month);
+  const bal = computeBalances();
+  const entries = Object.entries(bal);
+  let settleText = '已结清';
+  if (entries.length >= 2) {
+    const max = entries.reduce((a,b)=> b[1] > a[1] ? b : a);
+    const min = entries.reduce((a,b)=> b[1] < a[1] ? b : a);
+    const diff = max[1] - min[1];
+    if (diff > 0.01) settleText = `${memberName(min[0])} 欠 ${memberName(max[0])} ${money(diff)}`;
+  }
+
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="section-title"><h2>共同结算</h2><button class="btn small" onclick="recordSettlement()">记录转账</button></div>
+      <div class="stat" style="margin-bottom:8px"><b style="font-size:16px">${settleText}</b><span class="sub">当前净额</span></div>
+      <div class="sub">${state.members.map(m => `${esc(m.display_name)}: ${money(bal[m.user_id]||0)}`).join(' · ')}</div>
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>本月预算</h2><button class="btn small ghost" onclick="setBudget()">设置</button></div>
+      <div class="stat-grid">
+        <div class="stat"><b>${money(total)}</b><span class="sub">已花</span></div>
+        <div class="stat"><b>${budget?.total?money(budget.total):'-'}</b><span class="sub">总预算</span></div>
+        <div class="stat"><b>${budget?.pet?money(budget.pet):'-'}</b><span class="sub">宠物预算</span></div>
+      </div>
+      <div class="sub" style="margin-top:8px">宠物已花 ${money(petTotal)}${budget?.pet ? '，剩余 '+money(Number(budget.pet)-petTotal) : ''}</div>
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>共同花销</h2><button class="btn small" onclick="addExpense()">+ 记一笔</button></div>
+      ${state.expenses.length ? state.expenses.map(x => `
+        <div class="list-item">
+          <div class="emoji">💸</div>
+          <div class="grow"><div class="name">${esc(x.category||'其他')}${x.subcategory?' · '+esc(x.subcategory):''} ${money(x.amount)}</div>
+          <div class="meta">${x.date||''} · ${esc(memberName(x.payer_id))} 付款${x.pet_id?' · '+esc(petName(x.pet_id)):''}${x.note?' · '+esc(x.note):''}</div></div>
+        </div>`).join('') : '<p class="sub">还没有共同花销</p>'}
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>账单到期</h2><button class="btn small" onclick="addBill()">+ 添加</button></div>
+      ${state.bills.length ? state.bills.map(x => `
+        <div class="list-item">
+          <div class="emoji">🧾</div>
+          <div class="grow"><div class="name">${esc(x.name)} ${x.amount?money(x.amount):''}</div>
+          <div class="meta">${x.due_date||'无到期日'} · ${x.paid?'已付':'未付'}</div></div>
+          ${x.paid?'':`<button class="btn small" onclick="payBill('${x.id}')">已付</button>`}
+        </div>`).join('') : '<p class="sub">还没有账单</p>'}
+    </div>`;
+}
+
+function renderUs(){
+  if (state.petDetail) return renderPetDetail(state.petDetail);
+  if (state.tripDetail) return renderTripDetail(state.tripDetail);
+
+  const personWeights = state.weights.filter(w => w.subject_type === 'person');
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="section-title"><h2>我们</h2></div>
+      ${state.members.map(m => `
+        <div class="list-item">
+          <button class="avatar-btn" onclick="changeMemberAvatar('${m.id}')">${esc(m.avatar_emoji)}</button>
+          <div class="grow"><div class="name">${esc(m.display_name)}</div>
+          <div class="meta">点左边换头像</div></div>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>宠物</h2><button class="btn small" onclick="addPet()">+ 添加</button></div>
+      ${state.pets.length ? state.pets.map(p => `
+        <div class="list-item" onclick="openPet('${p.id}')">
+          <button class="avatar-btn" onclick="event.stopPropagation();changePetAvatar('${p.id}')">${esc(p.avatar_emoji)}</button>
+          <div class="grow"><div class="name">${esc(p.name)}</div>
+          <div class="meta">${esc(p.species||'宠物')} · 点击进入档案</div></div>
+        </div>`).join('') : '<p class="sub">还没有宠物</p>'}
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>一起做的事</h2>
+        <div class="row" style="flex:0 0 auto">
+          <button class="btn small ghost" onclick="randomWish()">随机</button>
+          <button class="btn small" onclick="addWish()">+ 添加</button>
+        </div>
+      </div>
+      ${state.wishlist.length ? state.wishlist.map(x => `
+        <div class="list-item">
+          <div class="emoji">${esc(x.emoji||'✨')}</div>
+          <div class="grow"><div class="name">${esc(x.title)}</div>
+          <div class="meta">${x.status==='done'?'已完成':x.status==='doing'?'进行中':'想做'} · ${esc(x.category||'其他')}</div></div>
+          <button class="btn small ghost" onclick="cycleWish('${x.id}','${x.status}')">切换</button>
+        </div>`).join('') : '<p class="sub">还没有想一起做的事</p>'}
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>人的体重</h2><button class="btn small" onclick="addPersonWeight()">+ 记录</button></div>
+      ${personWeights.length ? personWeights.map(w => `
+        <div class="list-item">
+          <div class="emoji">⚖️</div>
+          <div class="grow"><div class="name">${Number(w.weight)} kg</div>
+          <div class="meta">${w.date} · ${w.visibility==='shared'?'共享':'仅自己可见'} · ${esc(w.user_id===state.user.id?'我':memberName(w.user_id))}</div></div>
+        </div>`).join('') : '<p class="sub">还没有记录</p>'}
+      ${weightChart(personWeights)}
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>出行计划</h2><button class="btn small" onclick="addTrip()">+ 添加</button></div>
+      ${state.trips.length ? state.trips.map(t => `
+        <div class="list-item" onclick="openTrip('${t.id}')">
+          <div class="emoji">🧳</div>
+          <div class="grow"><div class="name">${esc(t.title)}</div>
+          <div class="meta">${esc(t.destination||'')} ${t.start_date||''}${t.end_date?' ~ '+t.end_date:''}</div></div>
+        </div>`).join('') : '<p class="sub">还没有出行计划</p>'}
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>重要联系方式</h2><button class="btn small" onclick="addContact()">+ 添加</button></div>
+      ${state.contacts.length ? state.contacts.map(x => `
+        <div class="list-item"><div class="emoji">📞</div>
+        <div class="grow"><div class="name">${esc(x.title)}</div>
+        <div class="meta">${esc(x.contact_name||'')} ${x.phone?`<a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:''}</div></div>
+        </div>`).join('') : '<p class="sub">还没有联系方式</p>'}
+    </div>`;
+}
+
+function weightChart(logs){
+  const arr = [...logs].sort((a,b)=> (a.date||'').localeCompare(b.date||''));
+  if (arr.length < 2) return '<p class="sub" style="margin-top:8px">至少记录两次才能画曲线</p>';
+  const w = 300, h = 120, pad = 20;
+  const vals = arr.map(x=>Number(x.weight));
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const span = (max-min)||1;
+  const pts = arr.map((x,i)=>{
+    const px = pad + i*(w-pad*2)/(arr.length-1);
+    const py = h - pad - (Number(x.weight)-min)/span*(h-pad*2);
+    return `${px.toFixed(1)},${py.toFixed(1)}`;
+  }).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;margin-top:8px">
+    <polyline points="${pts}" fill="none" stroke="#ff8fb3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    ${arr.map((x,i)=>{
+      const px = pad + i*(w-pad*2)/(arr.length-1);
+      const py = h - pad - (Number(x.weight)-min)/span*(h-pad*2);
+      return `<circle cx="${px}" cy="${py}" r="4" fill="#ff8fb3"/>`;
+    }).join('')}
+  </svg>`;
+}
+
+function openPet(id){ state.petDetail = id; state.tripDetail = null; state.tab = 'us'; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab==='us')); render(); }
+
+function renderPetDetail(id){
+  const p = state.pets.find(x => x.id === id);
+  if (!p) { state.petDetail = null; return renderUs(); }
+  const events = state.careEvents.filter(e => e.pet_id === id);
+  const weights = state.weights.filter(w => w.subject_type === 'pet' && w.pet_id === id);
+  const inv = state.inventory.filter(i => i.pet_id === id);
+  const exp = state.expenses.filter(e => e.pet_id === id);
+  const expTotal = exp.reduce((a,b)=>a+Number(b.amount||0),0);
+
+  $('#content').innerHTML = `
+    <div class="card">
+      <button class="btn small ghost" onclick="state.petDetail=null;render()">← 返回</button>
+      <div class="list-item" style="margin-top:8px">
+        <button class="avatar-btn" onclick="changePetAvatar('${p.id}')">${esc(p.avatar_emoji)}</button>
+        <div class="grow"><div class="name">${esc(p.name)}</div>
+        <div class="meta">${esc(p.species||'宠物')}${p.birthday?' · 生日 '+p.birthday:''}</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>健康日程</h2><button class="btn small" onclick="addCareEvent('${p.id}')">+ 护理</button></div>
+      ${events.length ? events.map(e => {
+        const d = e.next_due ? daysUntil(e.next_due) : null;
+        return `<div class="list-item">
+          <div class="emoji">🩺</div>
+          <div class="grow"><div class="name">${esc(e.care_type)}</div>
+          <div class="meta">上次 ${e.last_done||'-'} · 每 ${e.cycle_days||30} 天 · 下次 ${e.next_due||'-'}${d!=null?(d<0?' · 已到期':' · 还有 '+d+' 天'):''}</div></div>
+          <button class="btn small" onclick="completeCare('${e.id}')">完成一次</button>
+        </div>`;
+      }).join('') : '<p class="sub">还没有护理日程，比如驱虫、洗澡、剪指甲</p>'}
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>宠物体重</h2><button class="btn small" onclick="addPetWeight('${p.id}')">+ 记录</button></div>
+      ${weights.length ? weights.map(w => `
+        <div class="list-item"><div class="emoji">⚖️</div>
+        <div class="grow"><div class="name">${Number(w.weight)} kg</div>
+        <div class="meta">${w.date}${w.note?' · '+esc(w.note):''}</div></div></div>`).join('') : '<p class="sub">还没有宠物体重</p>'}
+      ${weightChart(weights)}
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>宠物用品库存</h2><button class="btn small" onclick="addInventory('${p.id}')">+ 添加</button></div>
+      ${inv.length ? inv.map(x => {
+        const low = Number(x.qty||0) <= Number(x.low_threshold||0);
+        return `<div class="list-item"><div class="emoji">📦</div>
+        <div class="grow"><div class="name ${low?'low':''}">${esc(x.name)} ${low?'· 低库存':''}</div>
+        <div class="meta">${x.qty||0}${esc(x.unit||'个')} · 上次 ${x.last_price?money(x.last_price):'未记'}${x.last_unit_price?' / 单价 '+money(x.last_unit_price):''}</div></div>
+        <button class="btn small ghost" onclick="purchaseInventory('${x.id}')">购买</button></div>`;
+      }).join('') : '<p class="sub">还没有宠物用品库存</p>'}
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>宠物花销</h2><button class="btn small" onclick="addExpense('${p.id}')">+ 记一笔</button></div>
+      <div class="stat" style="margin-bottom:8px"><b>${money(expTotal)}</b><span class="sub">合计</span></div>
+      ${exp.map(e => `<div class="list-item"><div class="emoji">💸</div>
+        <div class="grow"><div class="name">${esc(e.subcategory||e.category)} ${money(e.amount)}</div>
+        <div class="meta">${e.date} · ${esc(memberName(e.payer_id))} 付款</div></div></div>`).join('')}
+    </div>`;
+}
+
+function openTrip(id){ state.tripDetail = id; state.petDetail = null; state.tab = 'us'; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab==='us')); render(); }
+
+function renderTripDetail(id){
+  const t = state.trips.find(x => x.id === id);
+  if (!t) { state.tripDetail = null; return renderUs(); }
+  const items = state.tripItems.filter(i => i.trip_id === id);
+  $('#content').innerHTML = `
+    <div class="card">
+      <button class="btn small ghost" onclick="state.tripDetail=null;render()">← 返回</button>
+      <h1 class="title" style="margin-top:10px">${esc(t.title)}</h1>
+      <p class="sub">${esc(t.destination||'')} · ${t.start_date||''}${t.end_date?' ~ '+t.end_date:''}${t.transport?' · '+esc(t.transport):''}</p>
+    </div>
+    <div class="card">
+      <div class="section-title"><h2>携带物品</h2><button class="btn small" onclick="addTripItem('${t.id}')">+ 添加</button></div>
+      ${items.length ? items.map(i => `
+        <div class="list-item">
+          <button class="btn small ${i.packed?'ghost':''}" onclick="toggleTripItem('${i.id}',${i.packed})">${i.packed?'✓':'○'}</button>
+          <div class="grow"><div class="name" style="${i.packed?'text-decoration:line-through;color:#aaa':''}">${esc(i.name)}</div>
+          <div class="meta">${esc(i.category||'其他')}${i.assignee?' · 负责人 '+esc(memberName(i.assignee)):''}</div></div>
+        </div>`).join('') : '<p class="sub">清单是空的，按需添加，宠物用品也可手动加</p>'}
+    </div>`;
+}
+
+async function insert(table, payload){
+  const { error } = await sb.from(table).insert({ space_id: state.space.id, ...payload });
+  if (error) { toast(error.message); return false; }
+  await loadData(); render();
+  return true;
+}
+
+async function toggleTodo(id, done){
+  const patch = done ? { done:false, done_by:null, done_at:null } : { done:true, done_by:state.user.id, done_at:new Date().toISOString() };
+  const { error } = await sb.from('todos').update(patch).eq('id', id);
+  if (error) return toast(error.message);
+  await loadData(); render();
+}
+async function addTodo(type){
+  const title = prompt(type==='chore'?'家务内容：':'待办内容：'); if (!title) return;
+  const due = prompt('截止日期 YYYY-MM-DD（可空）：','') || null;
+  await insert('todos', { title, type, due_date: due });
+}
+
+async function addShopping(){
+  const name = prompt('要买什么：'); if (!name) return;
+  const qty = Number(prompt('数量：', '1') || 1);
+  const unit = prompt('单位：', '个') || '个';
+  const category = prompt('分类（日用/食品/宠物/药品/其他）：', '日用') || '日用';
+  const est = Number(prompt('预计价格（可空）：','')) || null;
+  await insert('shopping_items', { name, qty, unit, category, est_price: est });
+}
+async function toggleShopping(id){
+  const item = state.shopping.find(x => x.id === id);
+  if (!item) return;
+  if (item.done) {
+    await sb.from('shopping_items').update({ done:false }).eq('id', id);
+    await loadData(); render(); return;
+  }
+  const priceStr = prompt('实际花费金额（可空）：', item.est_price || '');
+  const act = Number(priceStr) || null;
+  const { error } = await sb.from('shopping_items').update({ done:true, act_price: act }).eq('id', id);
+  if (error) return toast(error.message);
+  if (act && confirm('是否记入共同花销？')) {
+    await createExpense({ amount: act, category: item.category || '日用', payer: state.user.id, splitType:'equal', note: item.name });
+  }
+  if (confirm('是否入库/更新库存？')) {
+    const qty = Number(prompt('入库数量：', item.qty || 1) || 1);
+    const price = act || Number(prompt('本次购买金额：','') || 0);
+    if (price) await recordInventoryPurchase({ name:item.name, qty, unit:item.unit||'个', price, category:item.category||'日用', petId:null });
+  }
+  await loadData(); render();
+}
+
+async function addInventory(petId=null){
+  const name = prompt('物品名：', '猫砂'); if (!name) return;
+  const qty = Number(prompt('当前数量：', '1') || 0);
+  const unit = prompt('单位：', '包') || '个';
+  const category = prompt('分类（日用/宠物/药品/清洁）：', petId?'宠物':'日用') || '日用';
+  const low = Number(prompt('低库存阈值：', '1') || 1);
+  const last = Number(prompt('上次购买金额（可空）：', '') || 0) || null;
+  const unitPrice = Number(prompt('上次单价（可空）：', '') || 0) || null;
+  await insert('inventory_items', { name, qty, unit, category, low_threshold:low, last_price:last, last_unit_price:unitPrice, last_bought_at: last?today():null, pet_id: petId });
+}
+
+async function recordInventoryPurchase({name, qty, unit, price, category, petId}){
+  const inv = state.inventory.find(x => x.name === name);
+  const unitPrice = price && qty ? Number(price)/Number(qty) : null;
+  if (inv) {
+    await sb.from('inventory_items').update({
+      qty: Number(inv.qty||0) + Number(qty||0),
+      last_price: Number(price),
+      last_unit_price: unitPrice,
+      last_bought_at: today(),
+      category: category || inv.category
+    }).eq('id', inv.id);
+    await sb.from('inventory_price_history').insert({
+      space_id: state.space.id, inventory_item_id: inv.id,
+      price: Number(price), qty: Number(qty), unit, unit_price: unitPrice,
+      bought_at: today(), note: ''
+    });
+  } else {
+    const { data, error } = await sb.from('inventory_items').insert({
+      space_id: state.space.id, name, category: category||'日用',
+      qty: Number(qty), unit, low_threshold: 1,
+      last_price: Number(price), last_unit_price: unitPrice,
+      last_bought_at: today(), pet_id: petId || null
+    }).select().single();
+    if (error) return toast(error.message);
+    if (data) {
+      await sb.from('inventory_price_history').insert({
+        space_id: state.space.id, inventory_item_id: data.id,
+        price: Number(price), qty: Number(qty), unit, unit_price: unitPrice,
+        bought_at: today(), note: ''
+      });
+    }
+  }
+}
+async function purchaseInventory(id){
+  const inv = state.inventory.find(x => x.id === id);
+  if (!inv) return;
+  const qty = Number(prompt('本次购买数量：', '1') || 1);
+  const price = Number(prompt('本次购买总金额：','')); if (!price) return;
+  await recordInventoryPurchase({ name: inv.name, qty, unit: inv.unit||'个', price, category: inv.category, petId: inv.pet_id });
+  if (confirm('是否记入共同花销？')) {
+    await createExpense({ amount: price, category: inv.category||'日用', payer: state.user.id, splitType:'equal', note: inv.name, petId: inv.pet_id });
+  }
+  await loadData(); render();
+}
+function showPriceHistory(id){
+  const arr = state.priceHistory.filter(p => p.inventory_item_id === id).slice(0,5);
+  if (!arr.length) return toast('还没有价格历史');
+  alert(arr.map(p => `${p.bought_at} ¥${p.price}/${p.qty}${p.unit||''} 单价¥${p.unit_price?Number(p.unit_price).toFixed(2):'-'}`).join('\n'));
+}
+
+async function createExpense(opt){
+  const { amount, category, subcategory='', payer, splitType='equal', note='', date=today(), petId=null, otherAmount=null } = opt;
+  const members = state.members;
+  let splits = [];
+  if (splitType === 'custom' && otherAmount != null) {
+    const other = members.find(m => m.user_id !== payer);
+    splits = [
+      { user_id: payer, amount: Number(amount) - Number(otherAmount) },
+      { user_id: other.user_id, amount: Number(otherAmount) }
+    ];
+  } else if (splitType === 'payer') {
+    splits = [{ user_id: payer, amount: Number(amount) }];
+  } else {
+    const share = Number(amount) / Math.max(members.length,1);
+    splits = members.map(m => ({ user_id: m.user_id, amount: share }));
+  }
+  const { data, error } = await sb.from('expenses').insert({
+    space_id: state.space.id, amount: Number(amount), category, subcategory,
+    payer_id: payer, split_type: splitType, note, date, pet_id: petId
+  }).select().single();
+  if (error) { toast(error.message); return false; }
+  const rows = splits.map(s => ({ space_id: state.space.id, expense_id: data.id, user_id: s.user_id, amount: s.amount }));
+  const { error: e2 } = await sb.from('expense_splits').insert(rows);
+  if (e2) toast(e2.message);
+  return true;
+}
+
+async function addExpense(petId=null){
+  const amount = Number(prompt('金额：')); if (!amount) return;
+  const category = prompt('分类（日用/餐饮/房租/水电/宠物/医疗/娱乐/其他）：', petId?'宠物':'日用') || '日用';
+  const sub = category==='宠物' ? (prompt('宠物子分类（粮/砂/驱虫/疫苗/看病/保险/玩具/寄养）：','粮')||'') : '';
+  const opts = state.members.map((m,i)=>`${i+1}.${m.display_name}`).join(' ');
+  const idx = Number(prompt('谁付款？'+opts, '1')) - 1;
+  const payer = state.members[idx]?.user_id || state.user.id;
+  const st = prompt('分摊：1=50/50 2=自定义对方金额 3=付款人承担', '1');
+  let splitType='equal', otherAmount=null;
+  if (st==='2') { splitType='custom'; otherAmount = Number(prompt('对方应付金额：', (amount/2).toFixed(2))) || 0; }
+  else if (st==='3') splitType='payer';
+  const ok = await createExpense({ amount, category, subcategory:sub, payer, splitType, note: prompt('备注：','')||'', petId, otherAmount });
+  if (ok) { await loadData(); render(); }
+}
+
+function recordSettlement(){
+  const bal = computeBalances();
+  const entries = Object.entries(bal);
+  if (entries.length < 2) return toast('只有一个人，不用结算');
+  const max = entries.reduce((a,b)=> b[1] > a[1] ? b : a);
+  const min = entries.reduce((a,b)=> b[1] < a[1] ? b : a);
+  const diff = max[1] - min[1];
+  if (diff <= 0.01) return toast('已经结清啦');
+  const amount = Number(prompt(`转账金额（默认 ${diff.toFixed(2)}）：`, diff.toFixed(2))); if (!amount) return;
+  insert('settlements', { from_user: min[0], to_user: max[0], amount, date: today(), note: '结算' });
+}
+
+async function addBill(){
+  const name = prompt('账单名：', '房租'); if (!name) return;
+  const amount = Number(prompt('金额：') || 0);
+  const due = prompt('到期日 YYYY-MM-DD：', today()) || null;
+  const category = prompt('分类：', '账单') || '账单';
+  await insert('bills', { name, amount, due_date: due, category });
+}
+async function payBill(id){
+  const bill = state.bills.find(x => x.id === id);
+  if (!bill) return;
+  const { error } = await sb.from('bills').update({ paid:true }).eq('id', id);
+  if (error) return toast(error.message);
+  if (confirm('是否生成一笔共同花销？')) {
+    await createExpense({ amount: bill.amount, category: bill.category||'账单', payer: state.user.id, splitType:'equal', note: bill.name });
+  }
+  await loadData(); render();
+}
+async function setBudget(){
+  const total = Number(prompt('本月共同总预算：', '3000')) || null;
+  const pet = Number(prompt('本月宠物预算：', '500')) || null;
+  const { error } = await sb.from('budgets').upsert({
+    space_id: state.space.id, month: monthStr(), total, pet
+  }, { onConflict: 'space_id,month' });
+  if (error) return toast(error.message);
+  await loadData(); render();
+}
+
+async function addPet(){
+  const name = prompt('宠物名字：'); if (!name) return;
+  const species = prompt('种类：', '猫') || '宠物';
+  const emoji = prompt('头像 emoji：', '🐱') || '🐾';
+  const birthday = prompt('生日 YYYY-MM-DD（可空）：','') || null;
+  await insert('pets', { name, species, avatar_emoji:emoji, birthday });
+}
+async function changePetAvatar(id){
+  const emoji = prompt('输入宠物新 emoji：', '🐱'); if (!emoji) return;
+  await sb.from('pets').update({ avatar_emoji:emoji }).eq('id', id);
+  await loadData(); render();
+}
+async function changeMemberAvatar(id){
+  const emoji = prompt('输入新 emoji：', '🐰'); if (!emoji) return;
+  await sb.from('members').update({ avatar_emoji:emoji }).eq('id', id);
+  await loadData(); render();
+}
+async function addCareEvent(petId){
+  const type = prompt('护理类型（驱虫/洗澡/剪指甲/疫苗/复诊/吃药/其他）：','驱虫'); if (!type) return;
+  const last = prompt('上次完成日期 YYYY-MM-DD：', today()) || today();
+  const cycle = Number(prompt('周期天数：','30')) || 30;
+  const next = addDays(last, cycle);
+  await insert('pet_care_events', { pet_id:petId, care_type:type, last_done:last, cycle_days:cycle, next_due:next });
+}
+async function completeCare(id){
+  const ev = state.careEvents.find(x => x.id === id);
+  if (!ev) return;
+  const next = addDays(today(), ev.cycle_days||30);
+  await sb.from('pet_care_events').update({ last_done:today(), next_due:next }).eq('id', id);
+  await sb.from('pet_care_logs').insert({ space_id: state.space.id, pet_id: ev.pet_id, care_type: ev.care_type, done_at: today(), note: '' });
+  await loadData(); render();
+}
+async function addPetWeight(petId){
+  const weight = Number(prompt('体重（kg）：')); if (!weight) return;
+  const date = prompt('日期 YYYY-MM-DD：', today()) || today();
+  await insert('weight_logs', { subject_type:'pet', pet_id:petId, weight, date, note: prompt('备注：','')||'' });
+}
+async function addPersonWeight(){
+  const weight = Number(prompt('你的体重（kg）：')); if (!weight) return;
+  const date = prompt('日期 YYYY-MM-DD：', today()) || today();
+  const shared = confirm('是否共享给对方？取消=仅自己可见');
+  await insert('weight_logs', {
+    subject_type:'person', user_id: state.user.id, weight, date,
+    visibility: shared?'shared':'private', created_by: state.user.id,
+    note: prompt('备注：','')||''
+  });
+}
+
+async function addWish(){
+  const title = prompt('想一起做什么：'); if (!title) return;
+  const emoji = prompt('封面 emoji：', '✨') || '✨';
+  const category = prompt('分类（旅行/美食/居家/宠物/浪漫/挑战/其他）：','其他') || '其他';
+  await insert('wishlist_items', { title, emoji, category });
+}
+async function cycleWish(id, status){
+  const next = status === 'idea' ? 'doing' : status === 'doing' ? 'done' : 'idea';
+  const patch = { status: next };
+  if (next === 'done') patch.done_date = today();
+  await sb.from('wishlist_items').update(patch).eq('id', id);
+  await loadData(); render();
+}
+function randomWish(){
+  const arr = state.wishlist.filter(w => w.status !== 'done');
+  if (!arr.length) return toast('没有待完成的心愿');
+  const pick = arr[Math.floor(Math.random()*arr.length)];
+  toast(`今天就做：${pick.emoji||'✨'} ${pick.title}`);
+}
+
+async function addTrip(){
+  const title = prompt('行程标题：', '周末短途'); if (!title) return;
+  const destination = prompt('目的地：','') || '';
+  const start = prompt('开始日期 YYYY-MM-DD：', today()) || null;
+  const end = prompt('结束日期 YYYY-MM-DD：', today()) || null;
+  const transport = prompt('交通：','') || '';
+  await insert('trips', { title, destination, start_date:start, end_date:end, transport });
+}
+async function addTripItem(tripId){
+  const name = prompt('携带物品：'); if (!name) return;
+  const category = prompt('分类（证件/衣物/电子/洗漱/药品/宠物/其他）：','其他') || '其他';
+  const opts = state.members.map((m,i)=>`${i+1}.${m.display_name}`).join(' ');
+  const idx = Number(prompt('负责人（可空，1/2）：'+opts,'')) - 1;
+  const assignee = state.members[idx]?.user_id || null;
+  await insert('trip_items', { trip_id:tripId, name, category, assignee });
+}
+async function toggleTripItem(id, packed){
+  await sb.from('trip_items').update({ packed: !packed }).eq('id', id);
+  await loadData(); render();
+}
+
+async function addContact(){
+  const title = prompt('标题，比如宠物医院：'); if (!title) return;
+  const category = prompt('分类（房东/维修/宠物医院/紧急联系人/保险/其他）：','其他') || '其他';
+  const contact_name = prompt('联系人：', '') || '';
+  const phone = prompt('电话：', '') || '';
+  const address = prompt('地址：', '') || '';
+  await insert('contacts', { title, category, contact_name, phone, address });
+}
+
+boot();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+</script>
+</body>
+</html>
