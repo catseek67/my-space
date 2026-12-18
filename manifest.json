@@ -1,0 +1,12 @@
+{
+  "name": "我们的小窝",
+  "short_name": "小窝",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffaf7",
+  "theme_color": "#ff8fb3",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
